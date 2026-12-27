@@ -49,14 +49,14 @@ async function skip(d) {
 }
 
 /* ---------- listening room ---------- */
-const RM = { q: '', f: 'all', rid: null, mid: null, follow: false, open: false, busy: false, fail: false };
+const RM = { q: '', f: 'warsh', rid: null, mid: null, follow: false, open: false, busy: false, fail: false };
 const STYLE = (m) => { const t = (S.lang === 'ar' ? m.ar : m.en).replace(/^Rewayat\s+/i, ''); return t; };
 function indexCat(list) { CAT.list = list; CAT.by.clear(); for (const r of list) for (const m of r.m) CAT.by.set(m.id, { id: m.id, rid: r.id, en: r.en, ar: r.ar, url: m.url, list: m.list, t: false, ren: m.en.replace(/^Rewayat\s+/i, ''), rar: m.ar, warsh: m.warsh }); }
 async function loadCat(force) { if (RM.busy || (CAT.list && !force && !RM.fail)) return; RM.busy = true; const l = await desk.catalog(force); RM.busy = false; RM.fail = !l; if (l) indexCat(l); else if (!CAT.list) indexCat(RECITERS.map((r) => ({ id: r.id, en: r.en, ar: r.ar, m: [{ id: r.id, en: "Warsh A'n Nafi'", ar: 'ورش عن نافع', url: r.url, list: r.list, warsh: true }] }))); if (VW === 'room') drawRoom(); }
 const FAMOUS = [92, 62, 243, 112, 54, 31, 123, 102, 30, 118, 51, 16, 80];
 function drawRoom() {
   const b = $('view'); b.className = 'room' + (RM.open ? ' det' : ''); if (!CAT.list) { b.innerHTML = `<p class="wait">${L('Loading the reciters…', 'جار تحميل قائمة القراء…')}</p>`; loadCat(); return; }
-  if (RM.rid == null || !CAT.list.some((r) => r.id === RM.rid)) { const c = D.last?.item?.r && CAT.by.get(D.last.r); RM.rid = c ? c.rid : CAT.list.find((r) => D.favs.includes(r.id))?.id ?? CAT.list[0].id; RM.mid = c ? c.id : null; }
+  if (RM.rid == null || !CAT.list.some((r) => r.id === RM.rid)) { const c = (D.last?.item?.r && CAT.by.get(D.last.r)) || CAT.by.get(16); RM.rid = c ? c.rid : CAT.list.find((r) => D.favs.includes(r.id))?.id ?? CAT.list[0].id; RM.mid = c ? c.id : null; }
   b.innerHTML = `<div class="rl"><div class="rh"><input class="inp" type="text" value="${esc(RM.q)}" placeholder="${L('Search', 'ابحث في')} ${CAT.list.length} ${L('reciters', 'قارئا')}" aria-label="${L('Search reciters', 'البحث عن قارئ')}">${seg('rf', RM.f, [['all', L('All', 'الكل')], ['fav', L('Favourites', 'المفضلة')], ['warsh', L('Warsh', 'ورش')], ['full', L('Complete', 'كامل')]])}${RM.fail ? `<p>${L('The full list needs the internet the first time.', 'تحتاج القائمة الكاملة إلى الإنترنت أول مرة.')} <button class="bt" data-again>${L('Try again', 'أعد المحاولة')}</button></p>` : ''}</div><div id="rl"></div></div><div id="rd"></div>`;
   const i = b.querySelector('input'); i.oninput = () => { RM.q = i.value; roomList(); }; onSeg(b, 'rf', (v) => { RM.f = v; b.querySelectorAll('[data-g=rf] button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === v)); roomList(); }); tap(b, '[data-again]', () => loadCat(true)); roomList(); roomDetail(true); const c = b.querySelector('#rl .cur'); if (c) c.scrollIntoView({ block: 'nearest' });
 }
