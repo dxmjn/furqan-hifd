@@ -7,6 +7,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /hifd/model/*
   Cache-Control: public, max-age=31536000, immutable
+/sw.js
+  Cache-Control: no-cache
 /read/sw.js
   Cache-Control: no-cache
 /hifd/sw.js
