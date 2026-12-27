@@ -1,9 +1,9 @@
 'use strict';
 /* On the phone: stands in for the desktop bridge (desk) and answers the Android side. */
 const DEFAULTS = {
-  lang: /^en/.test(navigator.language) ? 'en' : 'ar', theme: 'light', warmth: 0, dim: 100, view: 'page', spread: 'auto', fit: 'page', zoom: 1, crop: 'full', verseScript: 'mushaf', showEn: /^en/.test(navigator.language), textSize: 100, readSecs: 15, follow: true,
+  lang: Droid.ui || 'ar', theme: 'light', warmth: 0, dim: 100, view: 'page', spread: 'auto', fit: 'page', zoom: 1, crop: 'full', verseScript: 'mushaf', showEn: Droid.ui === 'en', textSize: 100, readSecs: 15, follow: true,
   goalType: 'thumn', goal: 8, order: 'seq', mix: 'one', rest: 1, offDays: [], remOn: false, remTimes: ['20:30'], remDays: [0, 1, 2, 3, 4, 5, 6], remQuiet: false, quietFrom: '22:30', quietTo: '07:00', remSkip: true, remSound: false,
-  startAt: 'home', reciter: 16, speed: 1, vol: 100, gap: 1, autoNext: true,
+  startAt: 'read', reciter: 16, speed: 1, vol: 100, gap: 1, autoNext: true,
 };
 const Phone = window.Phone = (() => {
   const on = {}, wait = new Map(); let n = 0, db = { settings: {}, data: {} }, timer = null, have = {}, version = '', first = null, last = '', at = 0, posAt = 0, rem = '';
@@ -11,7 +11,7 @@ const Phone = window.Phone = (() => {
   const ask = (f) => new Promise((ok) => { const id = ++n; wait.set(id, ok); f(id); }), json = (t) => { try { return JSON.parse(t); } catch { return null; } };
   const get = async (u) => json(await ask((id) => Droid.get(id, 'https://mp3quran.net/api/v3/' + u)) || 'null');
   const b64 = (buf) => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(s); }, text64 = (t) => b64(new TextEncoder().encode(t));
-  const S_ = () => { const s = { ...DEFAULTS, ...db.settings }; if (!['full', 'frame', 'text'].includes(s.crop)) s.crop = 'full'; return s; };
+  const S_ = () => { const s = { ...DEFAULTS, ...db.settings }; if (Droid.ui) s.lang = Droid.ui; if (!['full', 'frame', 'text'].includes(s.crop)) s.crop = 'full'; return s; };
   async function timings(id, s) { const k = `t-${id}-${s}`, c = json(Droid.cache(k) || 'null'); if (c) return c; const j = await get(`ayat_timing?surah=${s}&read=${id}`); if (!Array.isArray(j)) return null; const l = j.filter((x) => x.ayah > 0 && x.end_time > x.start_time).map((x) => [x.ayah, x.start_time, x.end_time]); if (l.length) Droid.keep(k, JSON.stringify(l)); return l; }
   async function fetchCat() {
     const [a, e] = await Promise.all([get('reciters?language=ar'), get('reciters?language=eng')]), ar = Array.isArray(a) ? a : a?.reciters, en = Array.isArray(e) ? e : e?.reciters; if (!Array.isArray(ar)) return null; const E = new Map((en || []).map((r) => [r.id, r])), list = [];

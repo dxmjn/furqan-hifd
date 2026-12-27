@@ -12,7 +12,10 @@
   const draw = () => { if (!box || !box.isConnected) return; const L = L0, all = files().length, pc = Math.floor(D.n / all * 100); box.innerHTML = D.n >= all ? `<p>${L('The whole mushaf is on this device. Only listening to a verse needs internet.', 'المصحف كامل محفوظ على هذا الجهاز. الاستماع إلى الآيات فقط يحتاج الإنترنت.')}</p>` : `<button class="bt wide" ${D.on ? 'disabled' : ''}>${D.on ? L(`Saving… ${pc}%`, `جارٍ الحفظ… ${pc}%`) : L('Save the whole mushaf (210 MB)', 'احفظ المصحف كاملًا (210 م.ب)')}</button><p>${D.err ? L('The connection stopped. Press again to continue.', 'انقطع الاتصال. اضغط مرة أخرى للمتابعة.') : L('Pages you have opened are already kept.', 'الصفحات التي فتحتها محفوظة.')}</p>`; const b = box.querySelector('button'); if (b) b.onclick = save; };
   async function save() { if (D.on) return; D.on = true; D.err = false; draw(); try { const l = await count(), c = await caches.open(BIG), tot = files().length; D.n = tot - l.length; const one = async () => { while (l.length) { const f = l.shift(), r = await fetch(f, { cache: 'no-store' }); if (!r.ok) throw new Error(f + ' ' + r.status); await c.put(f, r); D.n++; draw(); } }; await Promise.all([one(), one(), one(), one()]); } catch (e) { console.error(e); D.err = true; } D.on = false; draw(); }
 
+  const framed = window.top !== window; if (framed) document.body.dataset.framed = 1; else if (!standalone) location.replace('./');
+  const chosen = localStorage.getItem('lang-chosen'), ui = new URLSearchParams(location.search).get('ui'); if (!chosen) all.lang = ui === 'en' ? 'en' : 'ar';
   window.desk = {
+    chose: () => { try { localStorage.setItem('lang-chosen', '1'); } catch { /* fine */ } },
     phone: true, web: true, version: V, get: async () => all, set: async (p) => { all = { ...all, ...p }; if (!T) T = setTimeout(flush, 400); },
     bar: (_ink, bg) => { let m = document.querySelector('meta[name=theme-color]'); if (m) m.content = bg; }, awake: (on) => { want = !!on; if (on) wake(); else if (lock) lock.release(); },
     /* which word every point of the page belongs to: rows are packed as the difference from the row above */

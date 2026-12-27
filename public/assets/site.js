@@ -28,9 +28,15 @@
   }
 
   /* download page: the app and the device decide what is shown */
-  const pick = $('.pick'); if (pick) {
+  const pick = $('.pick:not(.guide)'); if (pick) {
     const ua = navigator.userAgent, q = new URLSearchParams(location.search), h = location.hash.slice(1).split('-'), dev = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'pc';
     const set = (n, v) => { const i = $(`input[name=${n}][value=${v}]`, pick); if (i) i.checked = true; }; set('app', q.get('app') || h[0] || 'furqan'); set('os', q.get('os') || h[1] || dev);
     const draw = (e) => { const a = $('input[name=app]:checked', pick).value, o = $('input[name=os]:checked', pick).value; $$('.res', pick).forEach((r) => { r.hidden = r.dataset.k !== `${a}-${o}`; }); if (e) history.replaceState(null, '', `#${a}-${o}`); }; pick.addEventListener('change', draw); draw();
+  }
+  /* the guide: what to do and on which device */
+  const guide = $('.guide'); if (guide) {
+    const ua = navigator.userAgent, q = new URLSearchParams(location.search), h = location.hash.slice(1).split('-'), dev = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android' : 'pc';
+    const set = (n, v) => { const i = $(`input[name=${n}][value=${/^[a-z]+$/.test(v) ? v : 'x'}]`, guide); if (i) i.checked = true; }; set('app', h[0] || q.get('app') || 'read'); set('os', h[1] || q.get('os') || dev);
+    const draw = (e) => { const a = $('input[name=app]:checked', guide).value, o = $('input[name=os]:checked', guide).value; $$('.how', guide).forEach((r) => { r.hidden = r.dataset.k !== a; }); $$('[data-on]', guide).forEach((r) => { r.hidden = !r.dataset.on.split(' ').includes(o); }); if (e) history.replaceState(null, '', `#${a}-${o}`); }; guide.addEventListener('change', draw); draw();
   }
 })();

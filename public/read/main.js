@@ -48,5 +48,5 @@ function events() {
 (async () => {
   const b = await desk.boot(); S = b.settings; DEF = b.defaults; VER = b.version; full = b.full; D = { bm: [], hl: {}, notes: {}, log: {}, plans: [], khatms: [], pos: null, last: null, queue: [], favs: [], ...b.data }; AU.have = b.have; P.bad = b.badKeys; applyTheme();
   Q = await (await fetch('data/quran.json')).json(); V = Q.verses; PG = Q.pages; toThumns(); const t = today(); for (const p of D.plans) C.touchDay(p, t); R.p = clampP(D.pos?.p || C.FIRST); D.pos = D.pos || { p: R.p, v: firstOn(R.p), t: Date.now() };
-  audioInit(); rail(); bar(); events(); document.body.classList.toggle('full', full); draw(); if (S.startAt === 'home') place('home'); cast(); setTimeout(() => { need.en(); need.im(); }, 1200); document.body.dataset.ready = 1; if (WEB) Droid.ready(); if (PHONE) Phone.start();
+  audioInit(); rail(); bar(); events(); document.body.classList.toggle('full', full); draw(); if (S.startAt === 'home') place('home'); else if (Droid.go) place('room'); cast(); setTimeout(() => { need.en(); need.im(); }, 1200); document.body.dataset.ready = 1; if (WEB) Droid.ready(); if (PHONE) Phone.start();
 })();
