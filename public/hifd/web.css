@@ -3,3 +3,5 @@ html{position:fixed;inset:0;overscroll-behavior:none}body{-webkit-user-select:no
 .phone #b-full{display:none}
 
 [data-framed] #bar{padding-right:18px}#rail:has(#mic.on)~#add{display:none}
+/* the logo in the top bar, on the right in Arabic */
+#name img{height:30px;width:auto;display:block}[dir=rtl] #bar{direction:rtl}
